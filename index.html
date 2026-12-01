@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fleetboard</title>
+<!-- Home-screen icon: iPhone and iPad read apple-touch-icon; Android reads the manifest -->
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Fleetboard">
+<meta name="application-name" content="Fleetboard">
+<meta name="theme-color" content="#1b1e23">
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #eef0f3;
+         background: radial-gradient(120% 80% at 50% 0%, #3a4048 0%, #1b1e23 55%, #0f1114 100%); }
+  main { width: min(420px, 100%); padding: 28px 22px calc(28px + env(safe-area-inset-bottom)); text-align: center; }
+  .icon { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 40px rgba(212,99,0,.25); }
+  h1 { font-size: 26px; margin: 18px 0 4px; letter-spacing: .01em; }
+  .sub { color: #aab1bb; margin: 0 0 22px; font-size: 15px; }
+  .btn { display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 600;
+         background: #d46300; color: #fff; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+  .steps { text-align: left; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10);
+           border-radius: 16px; padding: 14px 16px; margin: 0 0 16px; font-size: 15px; line-height: 1.45; }
+  .steps h2 { font-size: 15px; margin: 0 0 6px; color: #f3a35c; }
+  .steps ol { margin: 0; padding-left: 20px; }
+  .steps + .steps { margin-top: -4px; }
+  .note { color: #8f97a2; font-size: 13px; margin-top: 16px; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon-512.png" alt="">
+  <h1>Fleetboard</h1>
+  <p class="sub" id="status">Opening Fleetboard…</p>
+
+  <div id="setup" class="hide">
+    <div class="steps" id="ios">
+      <h2>iPhone or iPad (Safari)</h2>
+      <ol>
+        <li>Tap the Share button.</li>
+        <li>Tap <b>Add to Home Screen</b> (scroll down if you don't see it).</li>
+        <li>If there's an <b>Open as Web App</b> switch, turn it off, so Fleetboard opens in Safari where you're already signed in.</li>
+        <li>Tap <b>Add</b>.</li>
+      </ol>
+    </div>
+    <div class="steps" id="android">
+      <h2>Android (Chrome)</h2>
+      <ol>
+        <li>Tap the ⋮ menu.</li>
+        <li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <a class="btn" id="open" href="#">Open Fleetboard</a>
+  <p class="note" id="note"></p>
+</main>
+<script>
+  // The Fleetboard phone link (Deploy → Manage deployments → Web app URL, ending in /exec).
+  // It still needs a NOLS Google sign-in to open, so it is safe to keep here.
+  var FLEETBOARD_URL = 'PASTE-THE-FLEETBOARD-EXEC-LINK-HERE';
+
+  var ready = /^https:\/\/script\.google\.com\/.+\/exec/.test(FLEETBOARD_URL);
+  var setup = /[?&]setup\b/.test(location.search);
+  var el = function (id) { return document.getElementById(id); };
+  el('open').href = ready ? FLEETBOARD_URL : '#';
+
+  if (!ready) {
+    el('status').textContent = 'Not set up yet: the Fleetboard link is missing from this page.';
+  } else if (setup) {
+    // Showing the steps. The address is changed to the plain page, so the shortcut it saves opens Fleetboard
+    // straight away instead of showing these steps again.
+    el('status').textContent = 'Put Fleetboard on your home screen:';
+    el('setup').classList.remove('hide');
+    var ua = navigator.userAgent;
+    if (/Android/i.test(ua)) el('ios').classList.add('hide');
+    else if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) el('android').classList.add('hide');
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    el('note').textContent = 'The icon opens Fleetboard. To see these steps again, add ?setup to this page\'s address.';
+  } else {
+    // Opened from the home screen (or the plain link): straight to Fleetboard.
+    location.replace(FLEETBOARD_URL);
+    setTimeout(function () { el('status').textContent = 'Tap the button if Fleetboard didn\'t open.'; }, 2500);
+  }
+</script>
+</body>
+</html>

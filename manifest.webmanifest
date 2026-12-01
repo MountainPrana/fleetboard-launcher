@@ -1,0 +1,16 @@
+{
+  "name": "Fleetboard",
+  "short_name": "Fleetboard",
+  "description": "NOLS Rocky Mountain fleet reservations, check-out, service and work orders",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#1b1e23",
+  "theme_color": "#1b1e23",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
