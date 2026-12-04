@@ -96,16 +96,6 @@
 
   if (!ready) {
     el('status').textContent = 'Not set up yet: the Fleetboard link is missing from this page.';
-  } else if (setup) {
-    // Showing the steps. The address is changed to the plain page, so the shortcut it saves opens Fleetboard
-    // straight away instead of showing these steps again.
-    el('status').textContent = 'Put Fleetboard on your home screen:';
-    el('setup').classList.remove('hide');
-    var ua = navigator.userAgent;
-    if (/Android/i.test(ua)) el('ios').classList.add('hide');
-    else if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) el('android').classList.add('hide');
-    try { history.replaceState(null, '', location.pathname + '?home'); } catch (e) {}   // ?home: a fresh address, so Safari doesn't reuse an old no-icon entry
-    el('note').textContent = 'The icon opens Fleetboard. To see these steps again, add ?setup to this page\'s address.';
   } else if (isWebApp()) {
     // An iPhone home-screen web app (Open as Web App on, the iOS 26 default) keeps its own cookies, so Fleetboard
     // would start the NOLS Microsoft sign-in there, and leaving for the phone-call check reloads it into an error
@@ -130,6 +120,15 @@
       el('webapp').classList.remove('hide');
       el('here').classList.remove('hide');
     }, 2500);
+  } else if (setup) {
+    // Showing the steps. The address is changed to the plain page, so the shortcut it saves opens Fleetboard
+    // straight away instead of showing these steps again.
+    el('status').textContent = 'Put Fleetboard on your home screen:';
+    el('setup').classList.remove('hide');
+    var ua = navigator.userAgent;
+    if (/Android/i.test(ua)) el('ios').classList.add('hide');
+    else if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) el('android').classList.add('hide');
+    el('note').textContent = 'Add the icon from this page (not from Fleetboard itself). The icon opens Fleetboard.';
   } else {
     // Opened from the home screen (or the plain link): straight to Fleetboard.
     location.replace(FLEETBOARD_URL);
