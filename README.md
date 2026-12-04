@@ -7,7 +7,7 @@ Google shows an Apps Script web app inside a frame on its own page, so a phone's
 - **Open Fleetboard:** `https://mountainprana.github.io/fleetboard-launcher/`
 - **Put it on a home screen:** `https://mountainprana.github.io/fleetboard-launcher/?setup` shows the steps for iPhone and Android. The shortcut it saves opens Fleetboard directly.
 
-**On iPhone, add it with Open as Web App turned off** (iOS 26 turns it on by default). As a web app the icon keeps its own sign-in, and the NOLS Microsoft sign-in can't finish there: leaving to answer the phone-call check reloads it into error AADSTS900561. Opened that way, the page now explains the fix instead of starting the sign-in.
+**On iPhone, leave Open as Web App on** (the iOS 26 default). The icon then shows the Fleetboard picture, and the launcher hands Fleetboard over to Safari (`x-safari-https://`, iOS 17+), where the person is already signed in. Fleetboard can't run inside the web app itself: a web app keeps its own sign-in, and leaving it for the NOLS Microsoft phone-call check reloads the sign-in into error AADSTS900561. If the handoff doesn't work (older iPhones), the page says to add the icon again with Open as Web App off; that bookmark opens in Safari but gets a letter tile instead of the icon.
 
 Opening Fleetboard still needs a NOLS Google sign-in; this repository holds no code or data, only the page, the icons and the phone link.
 
