@@ -31,6 +31,12 @@
   .steps ol { margin: 0; padding-left: 20px; }
   .steps + .steps { margin-top: -4px; }
   .note { color: #8f97a2; font-size: 13px; margin-top: 16px; }
+  .must { color: #ffd2a8; }
+  .btn.sec { background: rgba(255,255,255,.10); margin-top: 10px; font-weight: 500; }
+  .warn { text-align: left; background: rgba(212,99,0,.14); border: 1px solid rgba(212,99,0,.45);
+          border-radius: 16px; padding: 14px 16px; margin: 0 0 16px; font-size: 15px; line-height: 1.45; }
+  .warn ol { margin: 6px 0 0; padding-left: 20px; }
+  .warn code { font-size: 13px; word-break: break-all; }
   .hide { display: none; }
 </style>
 </head>
@@ -46,7 +52,7 @@
       <ol>
         <li>Tap the Share button.</li>
         <li>Tap <b>Add to Home Screen</b> (scroll down if you don't see it).</li>
-        <li>If there's an <b>Open as Web App</b> switch, turn it off, so Fleetboard opens in Safari where you're already signed in.</li>
+        <li class="must">If there's an <b>Open as Web App</b> switch, <b>turn it off</b>. Left on, the icon opens Fleetboard outside Safari, where the NOLS sign-in can't finish.</li>
         <li>Tap <b>Add</b>.</li>
       </ol>
     </div>
@@ -59,7 +65,18 @@
     </div>
   </div>
 
+  <div id="webapp" class="warn hide">
+    <b>This icon opens as a web app</b>, which keeps its own sign-in, and the NOLS (Microsoft) sign-in can't finish there.
+    Fix it once:
+    <ol>
+      <li>Delete this icon from the home screen.</li>
+      <li>In Safari, open <code id="setupurl"></code></li>
+      <li>Share → Add to Home Screen, turn <b>Open as Web App</b> off, then Add.</li>
+    </ol>
+  </div>
+
   <a class="btn" id="open" href="#">Open Fleetboard</a>
+  <a class="btn sec hide" id="here" href="#">Try opening it here anyway</a>
   <p class="note" id="note"></p>
 </main>
 <script>
@@ -70,6 +87,11 @@
   var ready = /^https:\/\/script\.google\.com\/.+\/exec/.test(FLEETBOARD_URL);
   var setup = /[?&]setup\b/.test(location.search);
   var el = function (id) { return document.getElementById(id); };
+  function isWebApp() {        // an iPhone / iPad home-screen web app (not a Safari tab)
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    var standalone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    return ios && standalone;
+  }
   el('open').href = ready ? FLEETBOARD_URL : '#';
 
   if (!ready) {
@@ -84,6 +106,17 @@
     else if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) el('android').classList.add('hide');
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     el('note').textContent = 'The icon opens Fleetboard. To see these steps again, add ?setup to this page\'s address.';
+  } else if (isWebApp()) {
+    // Added with "Open as Web App" on (the iOS 26 default): this copy of the page has its own cookies, so Google sends
+    // the person to the NOLS Microsoft sign-in, and leaving to answer the phone-call check reloads it into an error
+    // (AADSTS900561). Explain the fix instead, and offer Safari (x-safari-https opens a link in Safari, iOS 17+).
+    el('status').textContent = 'Fleetboard needs Safari.';
+    el('webapp').classList.remove('hide');
+    el('setupurl').textContent = location.origin + location.pathname + '?setup';
+    el('open').textContent = 'Open Fleetboard in Safari';
+    el('open').href = 'x-safari-' + FLEETBOARD_URL;
+    el('here').href = FLEETBOARD_URL;
+    el('here').classList.remove('hide');
   } else {
     // Opened from the home screen (or the plain link): straight to Fleetboard.
     location.replace(FLEETBOARD_URL);
